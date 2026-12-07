@@ -115,6 +115,22 @@ footer p{max-width:900px;margin:0 auto}
 .copy-btn:hover{background:#0b6b4f;color:#fff}
 .copy-btn.copied{background:#0b6b4f;color:#fff;border-color:#0b6b4f}
 .inst-card{cursor:pointer}
+.export-btn{border:1px solid var(--green);background:var(--green);color:#fff;border-radius:9px;padding:8px 13px;font-size:14px;cursor:pointer;font-weight:600}
+.export-btn:hover{background:var(--green-dark)}
+.export-btn.pdf{background:#fff;color:var(--green)}
+.export-btn.pdf:hover{background:var(--green-soft)}
+@media print{
+  body{background:#fff}
+  .top,.hero,.stats,#institutions,.toolbar,footer,.count{display:none !important}
+  .wrap{max-width:none;padding:0}
+  #printArea{display:block !important}
+  #printArea h2{font-size:18px;color:#000;margin:0 0 8px}
+  #printArea p{font-size:13px;color:#333;margin:0 0 12px}
+  #printArea table{width:100%;border-collapse:collapse;font-size:12px;min-width:0}
+  #printArea th,#printArea td{border:1px solid #999;padding:5px 6px;text-align:left}
+  #printArea th{background:#eee}
+}
+#printArea{display:none}
 </style>
 </head>
 <body>
@@ -153,6 +169,9 @@ footer p{max-width:900px;margin:0 auto}
       </div>
       <select id="fInst" aria-label="প্রতিষ্ঠান"><option value="">সব প্রতিষ্ঠান</option></select>
       <select id="fSubj" aria-label="বিষয়"><option value="">সব বিষয়</option></select>
+      <select id="fDesig" aria-label="পদবি"><option value="">সব পদবি</option></select>
+      <button type="button" class="export-btn pdf" id="btnPdf" title="ফিল্টার করা তালিকাটি PDF হিসেবে ডাউনলোড করুন">PDF</button>
+      <button type="button" class="export-btn" id="btnExcel" title="ফিল্টার করা তালিকাটি Excel ফাইল হিসেবে ডাউনলোড করুন">Excel</button>
       <div class="view-toggle">
         <button type="button" class="tbtn on" id="btnCard">কার্ড</button>
         <button type="button" class="tbtn" id="btnTable">তালিকা</button>
@@ -169,11 +188,12 @@ footer p{max-width:900px;margin:0 auto}
       </table>
     </div>
     <div class="empty" id="emptyMsg" hidden>কোনো তথ্য পাওয়া যায়নি। খোঁজার শব্দ বা ফিল্টার বদলে আবার চেষ্টা করুন।</div>
+    <div id="printArea"></div>
   </section>
 </main>
 
 <footer>
-  <p>উৎস: EMIS পোর্টাল (emis.gov.bd), ৭ ডিসেম্বর ২০২৬। কিছু প্রতিষ্ঠানের তথ্য অসম্পূর্ণ বা যাচাই প্রয়োজন হিসেবে চিহ্নিত — সেগুলোর তালিকা এখানে দেওয়া হয়নি; মাদ্রাসার তথ্য EMIS-এ নেই। ভুল থাকলে জানালে সংশোধন করা হবে।</p>
+  <p>উৎস: EMIS পোর্টাল (emis.gov.bd), ৭ ডিসেম্বর ২০২৬। EMIS-এ যে প্রতিষ্ঠানের তথ্য নেই, তার তালিকা এখানে খালি দেখাবে। PDF/Excel বোতাম দিয়ে এখন যা ফিল্টার করা আছে, শুধু সেই তালিকাটিই ডাউনলোড হবে। ভুল থাকলে জানালে সংশোধন করা হবে।</p>
 </footer>
 
 <script>
@@ -265,6 +285,11 @@ const fSubj = document.getElementById('fSubj');
   .sort((a,b) => a.localeCompare(b,'bn')).forEach(v => {
     const o = document.createElement('option'); o.value = v; o.textContent = v; fSubj.appendChild(o);
   });
+const fDesig = document.getElementById('fDesig');
+[...new Set(DATA.staff.map(s => s.designation).filter(Boolean))]
+  .sort((a,b) => a.localeCompare(b,'bn')).forEach(v => {
+    const o = document.createElement('option'); o.value = v; o.textContent = v; fDesig.appendChild(o);
+  });
 
 // ---- state & filtering ----
 let chip = 'all';
@@ -273,14 +298,15 @@ const qTop = document.getElementById('qTop');
 const q = document.getElementById('q');
 
 function filtersActive(){
-  return q.value.trim() !== '' || fInst.value !== '' || fSubj.value !== '' || chip !== 'all';
+  return q.value.trim() !== '' || fInst.value !== '' || fSubj.value !== '' || fDesig.value !== '' || chip !== 'all';
 }
 function filtered(){
   const query = q.value.trim().toLowerCase();
-  const eiin = fInst.value, sub = fSubj.value;
+  const eiin = fInst.value, sub = fSubj.value, desig = fDesig.value;
   return DATA.staff.filter(s => {
     if (eiin && s.eiin !== eiin) return false;
     if (sub && s.subject !== sub) return false;
+    if (desig && s.designation !== desig) return false;
     if (chip === 'photo' && !s.photo) return false;
     if (chip === 'teacher' && !isTeacher(s)) return false;
     if (chip === 'staff' && isTeacher(s)) return false;
@@ -345,6 +371,36 @@ qTop.addEventListener('input', () => { syncSearch(qTop, q); render(); });
 q.addEventListener('input', () => { syncSearch(q, qTop); render(); });
 fInst.addEventListener('change', render);
 fSubj.addEventListener('change', render);
+fDesig.addEventListener('change', render);
+
+// ---- export: PDF & Excel (filtered list only) ----
+function exportExcel(){
+  const list = filtered();
+  const head = ['প্রতিষ্ঠান','EIIN','নাম (বাংলা)','নাম (ইংরেজি)','PDS ID','পদবি','বিষয়','মোবাইল','ইমেইল','জেলা'];
+  const qcsv = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
+  const lines = [head.map(qcsv).join(',')];
+  list.forEach(s => lines.push([
+    s.inst, s.eiin, s.nameBn || '', s.nameEn || '', s.pds || '',
+    s.designation || '', (s.subject === 'প্রযোজ্য নয়' ? '' : (s.subject || '')),
+    s.mobile || '', s.email || '', s.district || ''
+  ].map(qcsv).join(',')));
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'gosairhat-teacher-staff.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportPdf(){
+  const list = filtered();
+  const area = document.getElementById('printArea');
+  const rows = list.map((s,i) => `<tr><td>${bn(i+1)}</td><td>${esc(displayName(s))}</td><td>${dash(s.designation)}</td><td>${subj(s.subject)}</td><td>${esc(s.inst)}</td><td>${s.mobile ? esc(s.mobile) : '—'}</td><td>${s.email ? esc(s.email) : '—'}</td><td>${dash(s.pds)}</td></tr>`).join('');
+  area.innerHTML = `<h2>গোসাইরহাট উপজেলার শিক্ষক ও কর্মচারীদের তালিকা</h2><p>মোট ${bn(list.length)} জন • EMIS পোর্টাল থেকে সংগৃহীত, ৭ ডিসেম্বর ২০২৬</p>
+    <table><thead><tr><th>ক্রমিক</th><th>নাম</th><th>পদবি</th><th>বিষয়</th><th>প্রতিষ্ঠান</th><th>মোবাইল</th><th>ইমেইল</th><th>PDS ID</th></tr></thead><tbody>${rows}</tbody></table>`;
+  window.print();
+}
+document.getElementById('btnExcel').addEventListener('click', exportExcel);
+document.getElementById('btnPdf').addEventListener('click', exportPdf);
 document.getElementById('chips').addEventListener('click', e => {
   const b = e.target.closest('[data-chip]');
   if (!b) return;
@@ -365,7 +421,7 @@ document.getElementById('btnTable').addEventListener('click', () => {
   render();
 });
 document.getElementById('btnReset').addEventListener('click', () => {
-  q.value = ''; qTop.value = ''; fInst.value = ''; fSubj.value = '';
+  q.value = ''; qTop.value = ''; fInst.value = ''; fSubj.value = ''; fDesig.value = '';
   chip = 'all';
   document.querySelectorAll('#chips .chip').forEach(c => c.classList.toggle('on', c.dataset.chip === 'all'));
   render();
