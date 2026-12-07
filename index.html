@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>গোসাইরহাট উপজেলা — শিক্ষক ও কর্মচারী ডেটাবেস</title>
+<meta name="description" content="গোসাইরহাট উপজেলার শিক্ষা প্রতিষ্ঠানের শিক্ষক ও কর্মচারীদের তালিকা — EMIS পোর্টাল থেকে সংগৃহীত, ৭ ডিসেম্বর ২০২৬।">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#0b6b4f; --green-dark:#085c3c; --green-soft:#e6f1ec;
+  --cream:#faf7f0; --card:#ffffff; --ink:#22312b; --muted:#66736c;
+  --line:#e7e0d3; --amber:#b7791f; --red:#b3402e; --grey:#8a8f8c;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Hind Siliguri',system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;font-size:16px}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:inherit}
+
+/* ---- sticky header ---- */
+.top{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{line-height:1.25;margin-right:auto}
+.brand b{font-size:19px;color:var(--green-dark);display:block}
+.brand span{font-size:13px;color:var(--muted)}
+.top-search{flex:1 1 240px;max-width:340px}
+.top-search input,.toolbar input[type=search]{width:100%;padding:9px 14px;border:1px solid var(--line);border-radius:999px;font-family:inherit;font-size:15px;background:var(--cream);color:var(--ink)}
+.top-search input:focus,.toolbar input[type=search]:focus,.toolbar select:focus{outline:2px solid var(--green);border-color:var(--green);background:#fff}
+
+/* ---- hero: one line ---- */
+.hero{background:linear-gradient(120deg,var(--green-dark),var(--green));color:#fff;text-align:center;padding:26px 18px}
+.hero h1{margin:0;font-size:clamp(21px,3.6vw,30px);font-weight:700;line-height:1.4}
+.hero p{margin:6px 0 0;font-size:15px;opacity:.92}
+.stats{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:center;font-size:14.5px;color:var(--muted)}
+.stats b{color:var(--green-dark);font-size:16px}
+.stats span.dot-sep{color:var(--line)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 48px}
+section{margin-top:34px}
+h2{font-size:21px;font-weight:700;color:var(--green-dark);margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:14.5px}
+
+/* ---- institutions: compact ---- */
+.inst-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.inst-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s}
+.inst-card:hover{border-color:var(--green);box-shadow:0 4px 14px rgba(11,107,79,.10)}
+.inst-card.active{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.inst-card h3{margin:0 0 2px;font-size:15.5px;font-weight:600;line-height:1.45}
+.inst-card .meta{font-size:13px;color:var(--muted)}
+.status{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:13px;color:var(--muted)}
+.status .dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
+.dot.ok{background:var(--green)} .dot.part{background:var(--amber)}
+.dot.warn{background:var(--red)} .dot.none{background:var(--grey)}
+
+/* ---- sticky toolbar ---- */
+.toolbar{position:sticky;top:57px;z-index:30;background:var(--cream);padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.toolbar .search{flex:1 1 220px;min-width:200px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}
+.chip:hover{border-color:var(--green)}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.toolbar select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink);max-width:230px}
+.view-toggle{margin-left:auto;display:flex;gap:6px}
+.tbtn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:8px 13px;font-size:14px;cursor:pointer}
+.tbtn.on{background:var(--green);border-color:var(--green);color:#fff}
+.tbtn.reset{border-color:transparent;background:transparent;color:var(--red)}
+.tbtn.reset:hover{text-decoration:underline}
+.count{margin:16px 0 12px;font-size:15px;color:var(--muted)}
+.count b{color:var(--ink);font-size:17px}
+
+/* ---- staff cards ---- */
+.staff-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 16px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;transition:box-shadow .15s,transform .15s}
+.card:hover{box-shadow:0 8px 22px rgba(34,49,43,.10);transform:translateY(-2px)}
+.avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--green-soft);color:var(--green-dark);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;flex:0 0 96px}
+.card h3{margin:12px 0 0;font-size:18px;line-height:1.4;font-weight:600}
+.card .en{margin:0;font-size:13px;color:var(--muted)}
+.designation{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:var(--green-dark);background:var(--green-soft);border-radius:999px;padding:3px 12px}
+.card .subj{margin:8px 0 0;font-size:14.5px}
+.card .inst{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.card .contact{margin-top:auto;padding-top:12px;width:100%;border-top:1px solid var(--line);margin-top:12px;font-size:14px;line-height:1.9}
+.card .contact .no{color:var(--muted)}
+.card .contact a{word-break:break-all}
+.card .pds{font-size:12.5px;color:var(--muted);margin-top:2px}
+
+/* ---- table view ---- */
+.table-wrap{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);max-height:72vh}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:860px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+thead th{position:sticky;top:0;background:var(--green-soft);color:var(--green-dark);z-index:2}
+tbody tr:nth-child(even){background:#fbf9f4}
+tbody tr:hover{background:#f2f7f4}
+td img.tphoto{width:44px;height:44px;border-radius:50%;object-fit:cover;display:block}
+td .tinit{width:44px;height:44px;border-radius:50%;background:var(--green-soft);color:var(--green-dark);display:flex;align-items:center;justify-content:center;font-weight:700}
+
+.empty{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:36px;text-align:center;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:22px 18px 34px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.7}
+footer p{max-width:900px;margin:0 auto}
+@media(max-width:1020px){.staff-grid{grid-template-columns:repeat(2,1fr)}.toolbar{top:96px}}
+@media(max-width:600px){
+  .staff-grid{grid-template-columns:1fr}
+  .top-in{gap:10px}
+  .top-search{max-width:none}
+  .toolbar{top:118px}
+  .toolbar select{max-width:none;flex:1 1 45%}
+  .view-toggle{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><b>গোসাইরহাট শিক্ষক ডেটাবেস</b><span>গোসাইরহাট উপজেলা • শরীয়তপুর</span></div>
+    <div class="top-search"><input id="qTop" type="search" placeholder="নাম, প্রতিষ্ঠান, বিষয় বা EIIN দিয়ে খুঁজুন…" aria-label="খুঁজুন"></div>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>গোসাইরহাট উপজেলার শিক্ষক ও কর্মচারীদের তালিকা</h1>
+  <p>EMIS পোর্টাল থেকে সংগৃহীত • ৭ ডিসেম্বর ২০২৬</p>
+</div>
+
+<div class="stats" id="statsStrip"></div>
+
+<main class="wrap">
+
+  <section id="institutions">
+    <h2>প্রতিষ্ঠানসমূহ</h2>
+    <p class="sub">কার্ডে ক্লিক করলে নিচে শুধু সেই প্রতিষ্ঠানের শিক্ষক-কর্মচারীরা দেখাবে।</p>
+    <div class="inst-grid" id="instGrid"></div>
+  </section>
+
+  <section id="staff">
+    <h2>শিক্ষক ও কর্মচারী</h2>
+    <div class="toolbar" id="toolbar">
+      <div class="search"><input id="q" type="search" placeholder="নাম, প্রতিষ্ঠান, বিষয়, পদবি, EIIN, মোবাইল…" aria-label="খুঁজুন"></div>
+      <div class="chips" id="chips">
+        <button type="button" class="chip on" data-chip="all">সবাই</button>
+        <button type="button" class="chip" data-chip="photo">ছবিসহ</button>
+        <button type="button" class="chip" data-chip="teacher">শিক্ষক</button>
+        <button type="button" class="chip" data-chip="staff">কর্মচারী</button>
+      </div>
+      <select id="fInst" aria-label="প্রতিষ্ঠান"><option value="">সব প্রতিষ্ঠান</option></select>
+      <select id="fSubj" aria-label="বিষয়"><option value="">সব বিষয়</option></select>
+      <div class="view-toggle">
+        <button type="button" class="tbtn on" id="btnCard">কার্ড</button>
+        <button type="button" class="tbtn" id="btnTable">তালিকা</button>
+        <button type="button" class="tbtn reset" id="btnReset" hidden>রিসেট</button>
+      </div>
+    </div>
+
+    <p class="count" id="resultCount"></p>
+    <div class="staff-grid" id="staffGrid"></div>
+    <div class="table-wrap" id="tableWrap" hidden>
+      <table>
+        <thead><tr><th>ছবি</th><th>নাম</th><th>পদবি</th><th>বিষয়</th><th>প্রতিষ্ঠান</th><th>মোবাইল</th><th>ইমেইল</th><th>PDS ID</th></tr></thead>
+        <tbody id="staffTableBody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="emptyMsg" hidden>কোনো তথ্য পাওয়া যায়নি। খোঁজার শব্দ বা ফিল্টার বদলে আবার চেষ্টা করুন।</div>
+  </section>
+</main>
+
+<footer>
+  <p>উৎস: EMIS পোর্টাল (emis.gov.bd), ৭ ডিসেম্বর ২০২৬। কিছু প্রতিষ্ঠানের তথ্য অসম্পূর্ণ বা যাচাই প্রয়োজন হিসেবে চিহ্নিত — সেগুলোর তালিকা এখানে দেওয়া হয়নি; মাদ্রাসার তথ্য EMIS-এ নেই। ভুল থাকলে জানালে সংশোধন করা হবে।</p>
+</footer>
+
+<script>
+const DATA = {"generated": "2026-12-07", "source": "EMIS portal (emis.gov.bd), সংগৃহীত ৭ ডিসেম্বর ২০২৬", "institutions": [{"eiin": "137254", "name": "৩৪নং কোদালপুর-২ সরকারী প্রাথমিক বিদ্যালয়", "emisName": null, "rows": 0, "status": "EMIS-এ কোনো তথ্য পাওয়া যায়নি"}, {"eiin": "139164", "name": "আব্দুল হাফেজ সরদার আদর্শ নিম্ন মাধ্যমিক বিদ্যালয়", "emisName": null, "rows": 1, "status": "অন্তর্ভুক্ত — প্রধান শিক্ষক এস এম কাওসার আহমেদ (১ সারি); EMIS-এ আর কোনো সারি নেই"}, {"eiin": "113553", "name": "কুচাইপট্টি মাধ্যমিক বিদ্যালয়", "emisName": "কুচাই পটি মাধ্যমিক বিদ্যালয়", "rows": 18, "status": "যাচাই প্রয়োজন — মোবাইল নম্বর ক্রমিক, বিশ্বাসযোগ্য নয়; কোনো স্টাফ সারি অন্তর্ভুক্ত করা হয়নি"}, {"eiin": "113554", "name": "গরীবেরচর স্কুল এন্ড কলেজ", "emisName": "গরীবেরচর মাধ্যমিক বিদ্যালয়", "rows": 22, "status": "যাচাই প্রয়োজন — মোবাইল নম্বর ক্রমিক, বিশ্বাসযোগ্য নয়; কোনো স্টাফ সারি অন্তর্ভুক্ত করা হয়নি"}, {"eiin": "113555", "name": "কোদালপুর মাধ্যমিক বিদ্যালয়", "emisName": "কোদালপুর উচ্চ বিদ্যালয়", "rows": 24, "status": "যাচাই প্রয়োজন — মোবাইল নম্বর ক্রমিক, বিশ্বাসযোগ্য নয়; কোনো স্টাফ সারি অন্তর্ভুক্ত করা হয়নি"}, {"eiin": "113556", "name": "ইদিলপুর পাইলট সরকারি উচ্চ বিদ্যালয়", "emisName": "ইদিলপুর পাইলট সরকারি উচ্চ বিদ্যালয়", "rows": 1, "status": "অন্তর্ভুক্ত — EMIS-এ ১টি কর্মচারী সারি"}, {"eiin": "113557", "name": "ইদিলপুর মাধ্যমিক বালিকা বিদ্যালয়", "emisName": "ইদিলপুর বালিকা হাই স্কুল", "rows": 20, "status": "অন্তর্ভুক্ত (সম্পূর্ণ)"}, {"eiin": "113558", "name": "হাটুরিয়া জিয়াউর রহমান আহাদ মিঞা মাধ্যমিক বিদ্যালয়", "emisName": "হাটুরিয়া জিয়াউর রহমান আহাদ মিঞা মাধ্যমিক বিদ্যালয়", "rows": 19, "status": "যাচাই প্রয়োজন — মোবাইল নম্বর ক্রমিক, বিশ্বাসযোগ্য নয়; কোনো স্টাফ সারি অন্তর্ভুক্ত করা হয়নি"}, {"eiin": "113559", "name": "সামন্তসার মাধ্যমিক বিদ্যালয়", "emisName": "সামন্তসার উচ্চ বিদ্যালয়", "rows": 19, "status": "অন্তর্ভুক্ত (সম্পূর্ণ)"}, {"eiin": "113560", "name": "নাগেরপাড়া স্কুল এবং কলেজ", "emisName": "নাগের পাড়া উচ্চ বিদ্যালয়", "rows": 16, "status": "যাচাই প্রয়োজন — মোবাইল নম্বর ক্রমিক, বিশ্বাসযোগ্য নয়; কোনো স্টাফ সারি অন্তর্ভুক্ত করা হয়নি"}, {"eiin": "113561", "name": "বড় কালিনগর মাধ্যমিক বিদ্যালয়", "emisName": "বড় কালি নগর হাই স্কুল", "rows": 16, "status": "আংশিক অন্তর্ভুক্ত — প্রথম ৩ সারি মাত্র; বাকি সারিগুলো সম্পূর্ণভাবে লেখা হয়নি"}, {"eiin": "113562", "name": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "emisName": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "rows": 19, "status": "অন্তর্ভুক্ত (সম্পূর্ণ)"}, {"eiin": "113563", "name": "চর মাইজারী মাধ্যমিক বিদ্যালয়", "emisName": "চর মাইজারী মাধ্যমিক বিদ্যালয়", "rows": 15, "status": "আংশিক অন্তর্ভুক্ত — প্রথম ৩ সারি মাত্র; বাকি সারিগুলো সম্পূর্ণভাবে লেখা হয়নি"}, {"eiin": "113564", "name": "আব্দুর রাজ্জাক মাধ্যমিক বালিকা বিদ্যালয়", "emisName": "আব্দুর রাজজাক বালিকা উচ্চ বিঃ", "rows": 15, "status": "আংশিক অন্তর্ভুক্ত — প্রথম ৩ সারি মাত্র; বাকি সারিগুলো সম্পূর্ণভাবে লেখা হয়নি; PDS/ইমেইল/জেলা হ্যান্ডঅফে ছিল না"}, {"eiin": "113565", "name": "খলিলুর রহমান ইসলামিয়া ফাজিল মাদ্রাসা", "emisName": null, "rows": null, "status": "মাদ্রাসা — MEMIS-এ খুঁজতে হবে, EMIS-এ নেই"}, {"eiin": "113566", "name": "নাগেরপাড়া আহমাদিয়া দাখিল মাদ্রাসা", "emisName": null, "rows": null, "status": "মাদ্রাসা — MEMIS-এ খুঁজতে হবে, EMIS-এ নেই"}, {"eiin": "113567", "name": "গরীবের চর মহিউস সুন্নাহ দাখিল মাদ্রাসা", "emisName": null, "rows": null, "status": "মাদ্রাসা — MEMIS-এ খুঁজতে হবে, EMIS-এ নেই"}, {"eiin": "113568", "name": "বড় কালিনগর ফাজিল মাদ্রাসা", "emisName": null, "rows": null, "status": "মাদ্রাসা — MEMIS-এ খুঁজতে হবে, EMIS-এ নেই"}, {"eiin": "113569", "name": "লক্ষ্মীপুর ঢালির হাট ফাজিল মাদ্রাসা", "emisName": null, "rows": null, "status": "মাদ্রাসা — MEMIS-এ খুঁজতে হবে, EMIS-এ নেই"}, {"eiin": "113570", "name": "চর সামন্তসার মহসেনিয়া ফাজিল মাদ্রাসা", "emisName": null, "rows": null, "status": "মাদ্রাসা — MEMIS-এ খুঁজতে হবে, EMIS-এ নেই"}, {"eiin": "113571", "name": "ইকরাকান্দি দাখিল মাদ্রাসা", "emisName": null, "rows": null, "status": "মাদ্রাসা — MEMIS-এ খুঁজতে হবে, EMIS-এ নেই"}, {"eiin": "113572", "name": "ইদিলপুর দাখিল মাদ্রাসা", "emisName": null, "rows": null, "status": "মাদ্রাসা — MEMIS-এ খুঁজতে হবে, EMIS-এ নেই"}, {"eiin": "113573", "name": "কাশিখন্ড ইসলামিয়া আলিম মাদ্রাসা", "emisName": null, "rows": null, "status": "মাদ্রাসা — MEMIS-এ খুঁজতে হবে, EMIS-এ নেই"}, {"eiin": "113574", "name": "শেখ ফজিলাতুন নেসা ইসলামিয়া দাখিল মাদ্রাসা (গোসাইরহাট দাখিল মাদ্রাসা)", "emisName": null, "rows": null, "status": "মাদ্রাসা — MEMIS-এ খুঁজতে হবে, EMIS-এ নেই"}, {"eiin": "113575", "name": "সরকারি শামসুর রহমান কলেজ", "emisName": "সরকারি শামসুর রহমান কলেজ", "rows": 47, "status": "যাচাই প্রয়োজন — মোবাইল নম্বর ক্রমিক, বিশ্বাসযোগ্য নয়; কোনো স্টাফ সারি অন্তর্ভুক্ত করা হয়নি"}, {"eiin": "138800", "name": "আলহাজ্ব সফুরা বেগম মহিলা কলেজ", "emisName": null, "rows": 0, "status": "EMIS-এ কোনো তথ্য পাওয়া যায়নি"}, {"eiin": "139093", "name": "নাগেরপাড়া কারিগরি স্কুল এন্ড কলেজ", "emisName": null, "rows": 0, "status": "EMIS-এ কোনো তথ্য পাওয়া যায়নি"}], "staff": [{"inst": "আব্দুর রাজজাক বালিকা উচ্চ বিদ্যালয়", "eiin": "113564", "photo": null, "nameEn": "SAFIQUL ISLAM", "nameBn": "সফিকুল ইসলাম", "pds": null, "designation": "প্রধান শিক্ষক", "subject": "অন্যান্য", "mobile": "01715125994", "email": "—", "district": null}, {"inst": "আব্দুর রাজজাক বালিকা উচ্চ বিদ্যালয়", "eiin": "113564", "photo": null, "nameEn": "MUHAMMAD MAQSUDUR RAHMAN", "nameBn": "মুহাম্মদ মাকছুদুর রহমান", "pds": null, "designation": "সহকারী শিক্ষক", "subject": "ইসলাম ধর্ম", "mobile": "01720271732", "email": "—", "district": null}, {"inst": "আব্দুর রাজজাক বালিকা উচ্চ বিদ্যালয়", "eiin": "113564", "photo": null, "nameEn": "Ayesha Khatun", "nameBn": "আয়েশা খাতুন", "pds": null, "designation": "সহকারী শিক্ষক", "subject": "সমাজ বিজ্ঞান", "mobile": "01778258092", "email": "—", "district": null}, {"inst": "বড় কালিনগর মাধ্যমিক বিদ্যালয়", "eiin": "113561", "photo": null, "nameEn": "AROB ALI", "nameBn": "AROB ALI", "pds": "100503405", "designation": "কৃষি বিজ্ঞান শিক্ষক", "subject": "প্রযোজ্য নয়", "mobile": "01718325363", "email": "arobali99@gmail.com", "district": null}, {"inst": "বড় কালিনগর মাধ্যমিক বিদ্যালয়", "eiin": "113561", "photo": null, "nameEn": "MD MIZANUR RAHMAN", "nameBn": "মোঃ মিজানুর রহমান", "pds": "100313711", "designation": null, "subject": "প্রযোজ্য নয়", "mobile": "01713583929", "email": null, "district": null}, {"inst": "বড় কালিনগর মাধ্যমিক বিদ্যালয়", "eiin": "113561", "photo": null, "nameEn": "MD. SHARIFUL ISLAM", "nameBn": "মোঃ শরিফুল ইসলাম", "pds": "101753610", "designation": "সহকারী শিক্ষক", "subject": "গণিত", "mobile": null, "email": "sharifulislammath@gmail.com", "district": null}, {"inst": "চর মাইজারী মাধ্যমিক বিদ্যালয়", "eiin": "113563", "photo": null, "nameEn": "MD. JAKIR HOSSAIN", "nameBn": "মোঃ জাকির হোসেন", "pds": "100514386", "designation": "প্রধান শিক্ষক", "subject": "প্রযোজ্য নয়", "mobile": "01718475638", "email": null, "district": null}, {"inst": "চর মাইজারী মাধ্যমিক বিদ্যালয়", "eiin": "113563", "photo": null, "nameEn": "MD. SHAMSUL HOQUE", "nameBn": "মোঃ শামসুল হক", "pds": "100402108", "designation": "সহকারী প্রধান শিক্ষক", "subject": "প্রযোজ্য নয়", "mobile": "01715480221", "email": null, "district": null}, {"inst": "চর মাইজারী মাধ্যমিক বিদ্যালয়", "eiin": "113563", "photo": null, "nameEn": "MD. HARUN-OR-RASHID", "nameBn": "মোঃ হারুন-অর-রশীদ", "pds": "100554528", "designation": "সহকারী শিক্ষক", "subject": "ইংরেজি", "mobile": null, "email": "harunrashideng@gmail.com", "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": null, "nameEn": "NURMOHAMMAD", "nameBn": "নুরমোহাম্মদ", "pds": "100296690", "designation": "প্রধান শিক্ষক", "subject": "প্রযোজ্য নয়", "mobile": "01722525921", "email": null, "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": null, "nameEn": "H. M. RASHED REAZ", "nameBn": "এইচ, এম, রাশেদ রিয়াজ", "pds": "100363564", "designation": null, "subject": "ভৌত বিজ্ঞান", "mobile": "01717460478", "email": "hmrreaz@gmail.com", "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": null, "nameEn": "MIHIR KANTI BISWAS", "nameBn": "মিহির কান্তি বিশ্বাস", "pds": "100297227", "designation": "সহকারী প্রধান শিক্ষক", "subject": "প্রযোজ্য নয়", "mobile": "01771226384", "email": null, "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": null, "nameEn": "MD MEHEDI HASAN", "nameBn": "মোঃ মেহেদী হাসান", "pds": "100433542", "designation": "সহকারী শিক্ষক", "subject": "কৃষি", "mobile": "01757640961", "email": null, "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": null, "nameEn": "JANU AKTER", "nameBn": "জানু আক্তার", "pds": "100554526", "designation": null, "subject": "BENGALI", "mobile": "01764118055", "email": null, "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": "https://emis.gov.bd/EMIS/upload/HRM/EmpCollRegisImage/00290/00290674_n6owhzkun4wp2.jpg", "nameEn": "ABDUL HOQUE", "nameBn": "আবদুল হক", "pds": "101759396", "designation": "সহকারী শিক্ষক", "subject": "শারীরিক শিক্ষা", "mobile": "01710929582", "email": "abdulhoquemilon@gmail.com", "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": null, "nameEn": "MD. IMRAN HOSSEN", "nameBn": "মোঃ ইমরান হোসেন", "pds": "100515924", "designation": "সহকারী শিক্ষক", "subject": "গ্রন্থাগার ও তথ্য বিজ্ঞান", "mobile": "01721609695", "email": "hossainemran95@gmail", "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": "https://emis.gov.bd/EMIS/upload/HRM/EmpCollRegisImage/00282/00282777_psyshd32qnzw4.jpg", "nameEn": "MD. SAIFUL ISLAM", "nameBn": "মোঃ সাইফুল ইসলাম", "pds": "101752413", "designation": "সহকারী শিক্ষক", "subject": "গণিত", "mobile": "01926543078", "email": "sikdersaiful91@gmail.com", "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": "https://emis.gov.bd/EMIS/upload/HRM/EmpCollRegisImage/00123/00123501_v26qdraisgrhy.jpg", "nameEn": "NATABAR BAIN", "nameBn": "নটবর বাইন", "pds": "101437572", "designation": "সহকারী শিক্ষক", "subject": "জীববিজ্ঞান", "mobile": "01780079175", "email": "mukulbain54@gmail.com", "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": "https://emis.gov.bd/EMIS/upload/HRM/EmpCollRegisImage/00273/00273560_jok5guplc7v6o.jpg", "nameEn": "ATIQUR RAHMAN", "nameBn": "আতিকুর রহমান", "pds": "101742415", "designation": "সহকারী শিক্ষক", "subject": "ইসলামি শিক্ষা", "mobile": "01734584970", "email": "mdatiq457@gmail.com", "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": "https://emis.gov.bd/EMIS/upload/HRM/EmpCollRegisImage/00345/00345914_te6om2zn7bb3g.jpg", "nameEn": "MD. TARIQUZ ZAMAN", "nameBn": "মোঃ তারিকুজ্জামান", "pds": "101940715", "designation": "সহকারী শিক্ষক", "subject": "সমাজ বিজ্ঞান", "mobile": "01993945162", "email": "tariquzzaman2002@gmail.com", "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": "https://emis.gov.bd/EMIS/upload/HRM/EmpCollRegisImage/00357/00357294_2by5hphxwkyka.jpg", "nameEn": "MD. MIRAZUL ISLAM", "nameBn": "মোঃ মিরাজুল ইসলাম", "pds": "101942744", "designation": "সহকারী শিক্ষক", "subject": "ইংরেজি", "mobile": "01792473765", "email": "mohammadmiraz765@gmail.com", "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": null, "nameEn": "MD JASIM UDDIN", "nameBn": "MD JASIM UDDIN", "pds": "100433540", "designation": "তৃতীয় শ্রেণীর কর্মচারী", "subject": "প্রযোজ্য নয়", "mobile": "01760951662", "email": null, "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": "https://emis.gov.bd/EMIS/upload/HRM/UserImage/00145/00145553_nuju7y3cadzyk.jpg", "nameEn": "MD ASADUZZAMAN KHAN", "nameBn": "মোঃ আসাদুজজামান খান", "pds": "101699931", "designation": "কম্পিউটার ল্যাব অপারেটর", "subject": "প্রযোজ্য নয়", "mobile": "01771629155", "email": "gias96bd@gmail.com", "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": null, "nameEn": "MINARA BEGUM", "nameBn": "মিনারা বেগম", "pds": "100402105", "designation": "পরিচ্ছন্নতাকর্মী", "subject": "প্রযোজ্য নয়", "mobile": "01729492153", "email": null, "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": null, "nameEn": "MD ANOWAR HOSSAIN", "nameBn": "মোঃ আনোয়ার হোসেন", "pds": "100159352", "designation": "নিরাপত্তাকর্মী", "subject": "প্রযোজ্য নয়", "mobile": "01780635206", "email": null, "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": "https://emis.gov.bd/EMIS/upload/HRM/UserImage/00142/00142520_pr4pykvqjneoi.jpg", "nameEn": "MD ABDUR RAHMAN", "nameBn": "মোঃ আব্দুর রহমান", "pds": "101693253", "designation": "অফিস সহায়ক (এমএলএসএস)", "subject": "প্রযোজ্য নয়", "mobile": "01927812522", "email": "rahman1993mpo@gmail.com", "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": "https://emis.gov.bd/EMIS/upload/HRM/UserImage/00141/00141206_hodjqrodxuewo.jpg", "nameEn": "MD. NURUL AMIN", "nameBn": "মোঃ নুরুল আমীন", "pds": "101692415", "designation": "নৈশ প্রহরী", "subject": "প্রযোজ্য নয়", "mobile": "01763694632", "email": "amenn851@gmail.com", "district": null}, {"inst": "দেওয়ান মফিজ উদ্দিন উচ্চ বিদ্যালয়", "eiin": "113562", "photo": "https://emis.gov.bd/EMIS/upload/HRM/UserImage/00145/00145399_hzifjlxubu6bc.jpg", "nameEn": "JELIAYA SULTANA", "nameBn": "জেলিয়া সুলতানা", "pds": "101699699", "designation": "আয়া", "subject": "প্রযোজ্য নয়", "mobile": "01731823654", "email": "jeliya32165@gmail.com", "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": null, "nameEn": "MD. ASADUZZAMAN", "nameBn": "মোঃ আসাদুজ্জামান", "pds": "100479181", "designation": "সহকারী প্রধান শিক্ষক", "subject": "প্রযোজ্য নয়", "mobile": "01720595701", "email": "assikder1986@gmail.com", "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": null, "nameEn": "KAMOL CHANDRA NANDI", "nameBn": "কমল চন্দ্র নন্দী", "pds": "100159254", "designation": null, "subject": "প্রযোজ্য নয়", "mobile": "01717375456", "email": null, "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": null, "nameEn": "DIPALI PANDAY", "nameBn": "DIPALI PANDAY", "pds": "100159250", "designation": null, "subject": "প্রযোজ্য নয়", "mobile": "01740892685", "email": null, "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": null, "nameEn": "MD. EBRAHIM", "nameBn": "MD. EBRAHIM", "pds": "100449839", "designation": "সহকারী শিক্ষক", "subject": "গণিত", "mobile": "01721597156", "email": null, "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": null, "nameEn": "MD. BAYAZID", "nameBn": "MD. BAYAZID", "pds": "100488246", "designation": "ইসলাম ধর্ম শিক্ষক", "subject": "প্রযোজ্য নয়", "mobile": "01732666376", "email": null, "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": null, "nameEn": "MD. SALAM", "nameBn": "MD. SALAM", "pds": "100496822", "designation": null, "subject": "প্রযোজ্য নয়", "mobile": "01912265479", "email": null, "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": null, "nameEn": "MD. UZZAL HOSSAIN", "nameBn": "MD. UZZAL HOSSAIN", "pds": "100526782", "designation": "শরীরচর্চা শিক্ষক", "subject": "প্রযোজ্য নয়", "mobile": "01747061080", "email": null, "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": "https://emis.gov.bd/EMIS/upload/HRM/EmpCollRegisImage/00344/00344143_v2gozfbegez6w.jpg", "nameEn": "Liza", "nameBn": "লিজা", "pds": "101895345", "designation": "সহকারী শিক্ষক", "subject": "কৃষি", "mobile": "01304372549", "email": "liza15101992@gmail.com", "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": "https://emis.gov.bd/EMIS/upload/HRM/EmpCollRegisImage/00343/00343966_nd5usbjoutfh6.jpg", "nameEn": "Razia Sultana", "nameBn": "রাজিয়া সুলতানা", "pds": "101895347", "designation": "সহকারী শিক্ষক", "subject": "গ্রন্থাগার ও তথ্য বিজ্ঞান", "mobile": "01766747746", "email": "razia11051997@gmail.com", "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": null, "nameEn": "BEAUTY MONDAL", "nameBn": "বিউটি মন্ডল", "pds": "100536990", "designation": "কম্পিউটার শিক্ষক", "subject": "কম্পিউটার", "mobile": "01324849016", "email": "beauty04011986@gmail.com", "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": "https://emis.gov.bd/EMIS/upload/HRM/EmpCollRegisImage/00274/00274675_qcnuq2ib5jkxy.jpg", "nameEn": "SHAMIMA GULSHAN", "nameBn": "শামিমা গুলশান", "pds": "101745685", "designation": "সহকারী শিক্ষক", "subject": "বাংলা", "mobile": "01797981959", "email": "shamima151187@gmail.com", "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": "https://emis.gov.bd/EMIS/upload/HRM/EmpCollRegisImage/00343/00343487_uop3ywci4zj6e.jpg", "nameEn": "Most. Nishat Zahan", "nameBn": "মোছাঃ নিশাত জাহান", "pds": "101895349", "designation": "সহকারী শিক্ষক", "subject": "জীববিজ্ঞান", "mobile": "01767511135", "email": "nishatzahan37@gmail.com", "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": "https://emis.gov.bd/EMIS/upload/HRM/EmpCollRegisImage/00344/00344663_kmauf666hlluu.jpg", "nameEn": "Anamika Panday", "nameBn": "অনামিকা পান্ডে", "pds": "101895343", "designation": "সহকারী শিক্ষক", "subject": "হিসাব বিজ্ঞান", "mobile": "01980848850", "email": "anamikapanday04@gmail.com", "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": null, "nameEn": "ABDUR RAHMAN", "nameBn": "ABDUR RAHMAN", "pds": "100400358", "designation": "তৃতীয় শ্রেণীর কর্মচারী", "subject": "প্রযোজ্য নয়", "mobile": "01724541710", "email": null, "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": null, "nameEn": "MD SOBUJ KHAN", "nameBn": "মোঃ সবুজ খান", "pds": "100491356", "designation": "নিরাপত্তাকর্মী", "subject": "প্রযোজ্য নয়", "mobile": "01734909200", "email": null, "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": "https://emis.gov.bd/EMIS/upload/HRM/UserImage/00187/00187159_tkj4hf76fjgms.jpg", "nameEn": "Nazmul Hossain", "nameBn": "নাজমুল হোসেন", "pds": "101812099", "designation": "পরিচ্ছন্নতাকর্মী", "subject": "প্রযোজ্য নয়", "mobile": "01315884447", "email": "nazmul04@gmail.com", "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": "https://emis.gov.bd/EMIS/upload/HRM/UserImage/00186/00186296_tivpjzver6732.jpg", "nameEn": "MD. TAJUDDIN", "nameBn": "মোঃ তাজউদ্দিন", "pds": "101809878", "designation": "নৈশ প্রহরী", "subject": "প্রযোজ্য নয়", "mobile": "01721521357", "email": "tajuddin2003@gmail.com", "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": "https://emis.gov.bd/EMIS/upload/HRM/UserImage/00186/00186140_ep5d6fejuh55y.jpg", "nameEn": "Sajeda", "nameBn": "সাজেদা", "pds": "101809571", "designation": "আয়া", "subject": "প্রযোজ্য নয়", "mobile": "01403468324", "email": "sajeda1989@gmail.com", "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": "https://emis.gov.bd/EMIS/upload/HRM/UserImage/00186/00186508_ptzxomjwf7x42.jpg", "nameEn": "Nazmu Hossain", "nameBn": "নাজমুল হোসেন", "pds": "101810471", "designation": "পরিচ্ছন্নতাকর্মী", "subject": null, "mobile": "01315884447", "email": "nazmul2004@gmail.com", "district": null}, {"inst": "ইদিলপুর বালিকা হাই স্কুল", "eiin": "113557", "photo": "https://emis.gov.bd/EMIS/upload/HRM/UserImage/00186/00186672_f5pelimz3igoq.jpg", "nameEn": "Sanjida Akter Saire", "nameBn": "সানজিদা আক্তার সাইরী", "pds": "101810839", "designation": "কম্পিউটার ল্যাব অপারেটর", "subject": null, "mobile": "01700668082", "email": "saire2002@gmail.com", "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": null, "nameEn": "MAHABUR RAHMAN", "nameBn": "MAHABUR RAHMAN", "pds": "100445103", "designation": "সহকারী প্রধান শিক্ষক", "subject": "প্রযোজ্য নয়", "mobile": "01844937529", "email": null, "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": null, "nameEn": "SHEIKH KAMAL HOSSAIN", "nameBn": "SHEIKH KAMAL HOSSAIN", "pds": "100158964", "designation": "শরীরচর্চা শিক্ষক", "subject": "প্রযোজ্য নয়", "mobile": "01724492965", "email": null, "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": null, "nameEn": "MD MORTAZA ALI", "nameBn": "MD MORTAZA ALI", "pds": "100158968", "designation": null, "subject": "প্রযোজ্য নয়", "mobile": "01721234954", "email": null, "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": null, "nameEn": "SUSHANTA BHAOWAL", "nameBn": "শুসান্ত ভাওয়াল", "pds": "100158987", "designation": null, "subject": "প্রযোজ্য নয়", "mobile": "01718420057", "email": "svgo1971@gmail.com", "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": null, "nameEn": "MD JAHID HOSSAIN TALUKDER", "nameBn": "MD JAHID HOSSAIN TALUKDER", "pds": "100158982", "designation": null, "subject": "প্রযোজ্য নয়", "mobile": "01711151146", "email": null, "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": null, "nameEn": "ABDUL KASHEM", "nameBn": "ABDUL KASHEM", "pds": "100158996", "designation": null, "subject": "প্রযোজ্য নয়", "mobile": "01732471272", "email": null, "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": null, "nameEn": "FAHIMA BEGUM", "nameBn": "FAHIMA BEGUM", "pds": "100479179", "designation": "সহকারী শিক্ষক", "subject": "গ্রন্থাগার ও তথ্য বিজ্ঞান", "mobile": "01732185135", "email": null, "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": null, "nameEn": "NURUNNAHAR", "nameBn": null, "pds": "100561571", "designation": null, "subject": "প্রযোজ্য নয়", "mobile": "01727264175", "email": null, "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": null, "nameEn": "ABU HANIF", "nameBn": "আবু হানিফ", "pds": "100561573", "designation": "সহকারী শিক্ষক", "subject": "ইসলামি শিক্ষা", "mobile": "01736766486", "email": "abuhanif92sh@gmail.com", "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": "https://emis.gov.bd/EMIS/upload/HRM/EmpCollRegisImage/00357/00357318_x75gbufpohjdm.jpg", "nameEn": "MEHENAG KHATUN", "nameBn": "মেহেনাজ খাতুন", "pds": "101942910", "designation": "সহকারী শিক্ষক", "subject": "তথ্য ও যোগাযোগ প্রযুক্তি", "mobile": "01757169055", "email": "emehnaj490@gmail.com", "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": null, "nameEn": "MD. MOAZZEM HOSSAIN", "nameBn": "MD. MOAZZEM HOSSAIN", "pds": "100491360", "designation": "সহকারী শিক্ষক (MATH & G.SCIENCE)", "subject": "প্রযোজ্য নয়", "mobile": "01771118998", "email": null, "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": "https://emis.gov.bd/EMIS/upload/HRM/EmpCollRegisImage/00357/00357359_r634a3bf4gzbo.jpg", "nameEn": "KHAN MD. SAGOR", "nameBn": "খান মোঃ সাগর", "pds": "101942914", "designation": "সহকারী শিক্ষক", "subject": "ইংরেজি", "mobile": "01518324657", "email": "kmsagor5022@gmail.com", "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": null, "nameEn": "MD SHUKUR AHMAD", "nameBn": "MD SHUKUR AHMAD", "pds": "100159015", "designation": "তৃতীয় শ্রেণীর কর্মচারী", "subject": "প্রযোজ্য নয়", "mobile": "01733185902", "email": null, "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": "https://emis.gov.bd/EMIS/upload/HRM/UserImage/00125/00125116_wnvjfoc2zqcze.jpg", "nameEn": "MD. EMRAN HOSSAIN", "nameBn": "মোঃ ইমরান হোসাইন", "pds": "101656267", "designation": "কম্পিউটার ল্যাব অপারেটর", "subject": "প্রযোজ্য নয়", "mobile": "01720182472", "email": "imranmireda3484@gmail.com", "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": null, "nameEn": "ABDUL MAZID BOYATI", "nameBn": "আঃ মজিদ বয়াতী", "pds": "100159024", "designation": "নিরাপত্তাকর্মী", "subject": "প্রযোজ্য নয়", "mobile": "01761730602", "email": null, "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": null, "nameEn": "MD. ELIAS HOWLADAR", "nameBn": null, "pds": "100565916", "designation": "চতুর্থ শ্রেণীর কর্মচারী", "subject": "প্রযোজ্য নয়", "mobile": "01710522309", "email": null, "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": "https://emis.gov.bd/EMIS/upload/HRM/UserImage/00125/00125097_ri27jhfpkxczu.jpg", "nameEn": "BILLAL HOSSAIN", "nameBn": "বিল্লাল হোসেন", "pds": "101656255", "designation": "অফিস সহায়ক (এমএলএসএস)", "subject": "প্রযোজ্য নয়", "mobile": "01799390502", "email": "billalhossain1997bd@gmail.com", "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": "https://emis.gov.bd/EMIS/upload/HRM/UserImage/00125/00125123_o64ufg4v4nvsy.jpg", "nameEn": "NOMAN SIDDIK CHOKIDER", "nameBn": "নোমান সিদ্দিক চৌকিদার", "pds": "101656283", "designation": "নৈশ প্রহরী", "subject": "প্রযোজ্য নয়", "mobile": "01308819946", "email": "msnomansiddik18@gmail.com", "district": null}, {"inst": "সামন্তসার উচ্চ বিদ্যালয়", "eiin": "113559", "photo": "https://emis.gov.bd/EMIS/upload/HRM/UserImage/00125/00125126_bv2mucjos7ifi.jpg", "nameEn": "SURIYA", "nameBn": "সুরাইয়া", "pds": "101656285", "designation": "আয়া", "subject": "প্রযোজ্য নয়", "mobile": "01953096866", "email": "mozammelhaq762@gmail.com", "district": null}, {"inst": "আব্দুল হাফেজ সরদার নিম্ন মাধ্যমিক বিদ্যালয়", "eiin": "139164", "photo": null, "nameEn": "S. M. KAUSER AHMED", "nameBn": "এস এম কাওসার আহমেদ", "pds": "101769885", "designation": "প্রধান শিক্ষক", "subject": "প্রযোজ্য নয়", "mobile": "01792116342", "email": "kawserahmed19788@gmail.com", "district": null}, {"inst": "ইদিলপুর পাইলট সরকারি উচ্চ বিদ্যালয়", "eiin": "113556", "photo": null, "nameEn": "DIPAK CHANDRA DATTA", "nameBn": null, "pds": null, "designation": "তৃতীয় শ্রেণীর কর্মচারী", "subject": "প্রযোজ্য নয়", "mobile": null, "email": null, "district": null}]};
+
+const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const dash = v => (v ? esc(v) : '—');
+const subj = v => (!v || v === 'প্রযোজ্য নয়') ? '—' : esc(v);
+const initials = s => {
+  s = (s || '').trim();
+  if (!s) return '?';
+  const parts = s.split(/\s+/).filter(Boolean);
+  return parts.slice(0,2).map(p => p[0]).join('');
+};
+const displayName = s => s.nameBn || s.nameEn || '—';
+const isTeacher = s => (s.designation || '').includes('শিক্ষক');
+
+function statusInfo(inst){
+  const st = inst.status || '';
+  if (st.includes('যাচাই প্রয়োজন')) return ['warn','যাচাই প্রয়োজন'];
+  if (st.includes('মাদ্রাসা')) return ['none','মাদ্রাসা'];
+  if (st.includes('কোনো তথ্য পাওয়া যায়নি')) return ['none','তথ্য নেই'];
+  if (st.includes('আংশিক')) return ['part','আংশিক'];
+  return ['ok','অন্তর্ভুক্ত'];
+}
+const staffCount = eiin => DATA.staff.filter(s => s.eiin === eiin).length;
+
+// ---- slim stats strip ----
+(function(){
+  const inst = DATA.institutions.length;
+  const staff = DATA.staff.length;
+  const photos = DATA.staff.filter(s => s.photo).length;
+  const withStaff = new Set(DATA.staff.map(s => s.eiin)).size;
+  document.getElementById('statsStrip').innerHTML =
+    `<span><b>${bn(inst)}</b> প্রতিষ্ঠান</span><span class="dot-sep">•</span>` +
+    `<span><b>${bn(staff)}</b> জন শিক্ষক-কর্মচারী</span><span class="dot-sep">•</span>` +
+    `<span><b>${bn(photos)}</b> ছবি</span><span class="dot-sep">•</span>` +
+    `<span><b>${bn(withStaff)}</b> প্রতিষ্ঠানে তথ্য আছে</span>`;
+})();
+
+// ---- institution cards ----
+const instGrid = document.getElementById('instGrid');
+DATA.institutions.forEach(inst => {
+  const [cls, label] = statusInfo(inst);
+  const n = staffCount(inst.eiin);
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'inst-card';
+  card.dataset.eiin = inst.eiin;
+  card.title = inst.status || '';
+  card.innerHTML = `<h3>${esc(inst.name)}</h3>
+    <div class="meta">EIIN ${esc(inst.eiin)} · তালিকায় ${bn(n)} জন</div>
+    <div class="status"><span class="dot ${cls}"></span>${label}</div>`;
+  card.addEventListener('click', () => {
+    document.getElementById('fInst').value = inst.eiin;
+    render();
+    document.getElementById('staff').scrollIntoView({behavior:'smooth'});
+  });
+  instGrid.appendChild(card);
+});
+
+// ---- filter dropdowns ----
+const fInst = document.getElementById('fInst');
+DATA.institutions.forEach(i => {
+  const o = document.createElement('option');
+  o.value = i.eiin; o.textContent = `${i.name} (${i.eiin})`;
+  fInst.appendChild(o);
+});
+const fSubj = document.getElementById('fSubj');
+[...new Set(DATA.staff.map(s => s.subject).filter(s => s && s !== 'প্রযোজ্য নয়'))]
+  .sort((a,b) => a.localeCompare(b,'bn')).forEach(v => {
+    const o = document.createElement('option'); o.value = v; o.textContent = v; fSubj.appendChild(o);
+  });
+
+// ---- state & filtering ----
+let chip = 'all';
+let view = 'card';
+const qTop = document.getElementById('qTop');
+const q = document.getElementById('q');
+
+function filtersActive(){
+  return q.value.trim() !== '' || fInst.value !== '' || fSubj.value !== '' || chip !== 'all';
+}
+function filtered(){
+  const query = q.value.trim().toLowerCase();
+  const eiin = fInst.value, sub = fSubj.value;
+  return DATA.staff.filter(s => {
+    if (eiin && s.eiin !== eiin) return false;
+    if (sub && s.subject !== sub) return false;
+    if (chip === 'photo' && !s.photo) return false;
+    if (chip === 'teacher' && !isTeacher(s)) return false;
+    if (chip === 'staff' && isTeacher(s)) return false;
+    if (query){
+      const hay = [s.nameBn, s.nameEn, s.inst, s.subject, s.designation, s.eiin, s.mobile, s.email, s.pds]
+        .filter(Boolean).join(' ').toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+}
+function avatarHtml(s, cls){
+  const name = esc(displayName(s));
+  if (s.photo){
+    return `<img class="${cls}" src="${esc(s.photo)}" alt="${name}" loading="lazy" onerror="this.outerHTML='<div class=&quot;${cls}&quot;>${esc(initials(displayName(s)))}</div>'">`;
+  }
+  return `<div class="${cls}">${esc(initials(displayName(s)))}</div>`;
+}
+function render(){
+  const list = filtered();
+  const total = DATA.staff.length;
+  document.getElementById('resultCount').innerHTML =
+    `<b>${bn(list.length)} জন পাওয়া গেছে</b>` + (list.length !== total ? ` <span>— মোট ${bn(total)} জনের মধ্যে</span>` : '');
+  document.getElementById('emptyMsg').hidden = list.length > 0;
+  document.getElementById('btnReset').hidden = !filtersActive();
+  document.querySelectorAll('.inst-card').forEach(c =>
+    c.classList.toggle('active', !!fInst.value && c.dataset.eiin === fInst.value));
+  const grid = document.getElementById('staffGrid');
+  const wrap = document.getElementById('tableWrap');
+  if (view === 'card'){
+    grid.hidden = false; wrap.hidden = true;
+    grid.innerHTML = list.map(s => `
+      <article class="card">
+        ${avatarHtml(s, 'avatar')}
+        <h3>${esc(displayName(s))}</h3>
+        <p class="en">${s.nameEn && s.nameEn !== s.nameBn ? esc(s.nameEn) : '&nbsp;'}</p>
+        ${s.designation ? `<span class="designation">${esc(s.designation)}</span>` : '<span class="designation" style="visibility:hidden">—</span>'}
+        <p class="subj">বিষয়: ${subj(s.subject)}</p>
+        <p class="inst">${esc(s.inst)} · EIIN ${esc(s.eiin)}</p>
+        <div class="contact">
+          <div>${s.mobile ? `<a href="tel:${esc(s.mobile)}">${esc(s.mobile)}</a>` : '<span class="no">মোবাইল —</span>'}</div>
+          <div>${s.email ? `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : '<span class="no">ইমেইল —</span>'}</div>
+          <div class="pds">PDS ID: ${dash(s.pds)}</div>
+        </div>
+      </article>`).join('');
+  } else {
+    grid.hidden = true; wrap.hidden = false;
+    document.getElementById('staffTableBody').innerHTML = list.map(s => `<tr>
+      <td>${s.photo ? `<img class="tphoto" src="${esc(s.photo)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;tinit&quot;>${esc(initials(displayName(s)))}</div>'">` : `<div class="tinit">${esc(initials(displayName(s)))}</div>`}</td>
+      <td><b>${esc(displayName(s))}</b><br><small>${s.nameEn && s.nameEn !== s.nameBn ? esc(s.nameEn) : ''}</small></td>
+      <td>${dash(s.designation)}</td>
+      <td>${subj(s.subject)}</td>
+      <td>${esc(s.inst)}<br><small>EIIN ${esc(s.eiin)}</small></td>
+      <td>${s.mobile ? `<a href="tel:${esc(s.mobile)}">${esc(s.mobile)}</a>` : '—'}</td>
+      <td>${s.email ? `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : '—'}</td>
+      <td>${dash(s.pds)}</td>
+    </tr>`).join('');
+  }
+}
+function syncSearch(from, to){ if (to.value !== from.value){ to.value = from.value; } }
+qTop.addEventListener('input', () => { syncSearch(qTop, q); render(); });
+q.addEventListener('input', () => { syncSearch(q, qTop); render(); });
+fInst.addEventListener('change', render);
+fSubj.addEventListener('change', render);
+document.getElementById('chips').addEventListener('click', e => {
+  const b = e.target.closest('[data-chip]');
+  if (!b) return;
+  chip = b.dataset.chip;
+  document.querySelectorAll('#chips .chip').forEach(c => c.classList.toggle('on', c === b));
+  render();
+});
+document.getElementById('btnCard').addEventListener('click', () => {
+  view = 'card';
+  document.getElementById('btnCard').classList.add('on');
+  document.getElementById('btnTable').classList.remove('on');
+  render();
+});
+document.getElementById('btnTable').addEventListener('click', () => {
+  view = 'table';
+  document.getElementById('btnTable').classList.add('on');
+  document.getElementById('btnCard').classList.remove('on');
+  render();
+});
+document.getElementById('btnReset').addEventListener('click', () => {
+  q.value = ''; qTop.value = ''; fInst.value = ''; fSubj.value = '';
+  chip = 'all';
+  document.querySelectorAll('#chips .chip').forEach(c => c.classList.toggle('on', c.dataset.chip === 'all'));
+  render();
+});
+render();
+</script>
+</body>
+</html>
