@@ -115,10 +115,9 @@ footer p{max-width:900px;margin:0 auto}
 .copy-btn:hover{background:#0b6b4f;color:#fff}
 .copy-btn.copied{background:#0b6b4f;color:#fff;border-color:#0b6b4f}
 .inst-card{cursor:pointer}
-.export-btn{border:1px solid var(--green);background:var(--green);color:#fff;border-radius:9px;padding:8px 13px;font-size:14px;cursor:pointer;font-weight:600}
-.export-btn:hover{background:var(--green-dark)}
-.export-btn.pdf{background:#fff;color:var(--green)}
-.export-btn.pdf:hover{background:var(--green-soft)}
+.export-select{padding:8px 10px;border:1px solid var(--green);border-radius:9px;font-family:inherit;font-size:14px;font-weight:600;background:var(--green);color:#fff;cursor:pointer;max-width:none}
+.export-select:focus{outline:2px solid var(--green-dark)}
+.export-select option{background:#fff;color:var(--ink);font-weight:400}
 @media print{
   body{background:#fff}
   .top,.hero,.stats,#institutions,.toolbar,footer,.count{display:none !important}
@@ -169,8 +168,11 @@ footer p{max-width:900px;margin:0 auto}
       </div>
       <select id="fInst" aria-label="প্রতিষ্ঠান"><option value="">সব প্রতিষ্ঠান</option></select>
       <select id="fDesig" aria-label="পদবি"><option value="">সব পদবি</option></select>
-      <button type="button" class="export-btn pdf" id="btnPdf" title="ফিল্টার করা তালিকাটি PDF হিসেবে ডাউনলোড করুন">PDF</button>
-      <button type="button" class="export-btn" id="btnExcel" title="ফিল্টার করা তালিকাটি Excel ফাইল হিসেবে ডাউনলোড করুন">Excel</button>
+      <select id="exportSel" aria-label="এক্সপোর্ট" class="export-select">
+        <option value="" selected>এক্সপোর্ট</option>
+        <option value="pdf">PDF হিসেবে ডাউনলোড</option>
+        <option value="excel">Excel হিসেবে ডাউনলোড</option>
+      </select>
       <div class="view-toggle">
         <button type="button" class="tbtn on" id="btnCard">কার্ড</button>
         <button type="button" class="tbtn" id="btnTable">তালিকা</button>
@@ -391,8 +393,11 @@ function exportPdf(){
     <table><thead><tr><th>ক্রমিক</th><th>নাম</th><th>পদবি</th><th>বিষয়</th><th>প্রতিষ্ঠান</th><th>মোবাইল</th><th>ইমেইল</th><th>PDS ID</th></tr></thead><tbody>${rows}</tbody></table>`;
   window.print();
 }
-document.getElementById('btnExcel').addEventListener('click', exportExcel);
-document.getElementById('btnPdf').addEventListener('click', exportPdf);
+document.getElementById('exportSel').addEventListener('change', (e) => {
+  if (e.target.value === 'pdf') exportPdf();
+  else if (e.target.value === 'excel') exportExcel();
+  e.target.value = '';
+});
 document.getElementById('chips').addEventListener('click', e => {
   const b = e.target.closest('[data-chip]');
   if (!b) return;
