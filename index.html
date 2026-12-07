@@ -168,7 +168,6 @@ footer p{max-width:900px;margin:0 auto}
         <button type="button" class="chip" data-chip="staff">কর্মচারী</button>
       </div>
       <select id="fInst" aria-label="প্রতিষ্ঠান"><option value="">সব প্রতিষ্ঠান</option></select>
-      <select id="fSubj" aria-label="বিষয়"><option value="">সব বিষয়</option></select>
       <select id="fDesig" aria-label="পদবি"><option value="">সব পদবি</option></select>
       <button type="button" class="export-btn pdf" id="btnPdf" title="ফিল্টার করা তালিকাটি PDF হিসেবে ডাউনলোড করুন">PDF</button>
       <button type="button" class="export-btn" id="btnExcel" title="ফিল্টার করা তালিকাটি Excel ফাইল হিসেবে ডাউনলোড করুন">Excel</button>
@@ -280,11 +279,6 @@ DATA.institutions.forEach(i => {
   o.value = i.eiin; o.textContent = `${i.name} (${i.eiin})`;
   fInst.appendChild(o);
 });
-const fSubj = document.getElementById('fSubj');
-[...new Set(DATA.staff.map(s => s.subject).filter(s => s && s !== 'প্রযোজ্য নয়'))]
-  .sort((a,b) => a.localeCompare(b,'bn')).forEach(v => {
-    const o = document.createElement('option'); o.value = v; o.textContent = v; fSubj.appendChild(o);
-  });
 const fDesig = document.getElementById('fDesig');
 [...new Set(DATA.staff.map(s => s.designation).filter(Boolean))]
   .sort((a,b) => a.localeCompare(b,'bn')).forEach(v => {
@@ -298,14 +292,13 @@ const qTop = document.getElementById('qTop');
 const q = document.getElementById('q');
 
 function filtersActive(){
-  return q.value.trim() !== '' || fInst.value !== '' || fSubj.value !== '' || fDesig.value !== '' || chip !== 'all';
+  return q.value.trim() !== '' || fInst.value !== '' || fDesig.value !== '' || chip !== 'all';
 }
 function filtered(){
   const query = q.value.trim().toLowerCase();
-  const eiin = fInst.value, sub = fSubj.value, desig = fDesig.value;
+  const eiin = fInst.value, desig = fDesig.value;
   return DATA.staff.filter(s => {
     if (eiin && s.eiin !== eiin) return false;
-    if (sub && s.subject !== sub) return false;
     if (desig && s.designation !== desig) return false;
     if (chip === 'photo' && !s.photo) return false;
     if (chip === 'teacher' && !isTeacher(s)) return false;
@@ -370,7 +363,6 @@ function syncSearch(from, to){ if (to.value !== from.value){ to.value = from.val
 qTop.addEventListener('input', () => { syncSearch(qTop, q); render(); });
 q.addEventListener('input', () => { syncSearch(q, qTop); render(); });
 fInst.addEventListener('change', render);
-fSubj.addEventListener('change', render);
 fDesig.addEventListener('change', render);
 
 // ---- export: PDF & Excel (filtered list only) ----
@@ -421,7 +413,7 @@ document.getElementById('btnTable').addEventListener('click', () => {
   render();
 });
 document.getElementById('btnReset').addEventListener('click', () => {
-  q.value = ''; qTop.value = ''; fInst.value = ''; fSubj.value = ''; fDesig.value = '';
+  q.value = ''; qTop.value = ''; fInst.value = ''; fDesig.value = '';
   chip = 'all';
   document.querySelectorAll('#chips .chip').forEach(c => c.classList.toggle('on', c.dataset.chip === 'all'));
   render();
