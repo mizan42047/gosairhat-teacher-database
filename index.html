@@ -110,6 +110,11 @@ footer p{max-width:900px;margin:0 auto}
   .toolbar select{max-width:none;flex:1 1 45%}
   .view-toggle{margin-left:0}
 }
+
+.copy-btn{margin-left:4px;padding:2px 8px;font-size:12px;border:1px solid #0b6b4f;background:#fff;color:#0b6b4f;border-radius:20px;cursor:pointer;font-family:inherit}
+.copy-btn:hover{background:#0b6b4f;color:#fff}
+.copy-btn.copied{background:#0b6b4f;color:#fff;border-color:#0b6b4f}
+.inst-card{cursor:pointer}
 </style>
 </head>
 <body>
@@ -210,20 +215,37 @@ const staffCount = eiin => DATA.staff.filter(s => s.eiin === eiin).length;
     `<span><b>${bn(withStaff)}</b> প্রতিষ্ঠানে তথ্য আছে</span>`;
 })();
 
+
+// ---- copy EIIN ----
+async function copyEiin(btn){
+  const text = btn.dataset.eiin;
+  try { await navigator.clipboard.writeText(text); }
+  catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch(_){}
+    ta.remove();
+  }
+  const old = btn.textContent;
+  btn.textContent = 'কপি হয়েছে'; btn.classList.add('copied');
+  setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+}
+
 // ---- institution cards ----
 const instGrid = document.getElementById('instGrid');
 DATA.institutions.forEach(inst => {
   const [cls, label] = statusInfo(inst);
   const n = staffCount(inst.eiin);
-  const card = document.createElement('button');
-  card.type = 'button';
+  const card = document.createElement('div');
   card.className = 'inst-card';
   card.dataset.eiin = inst.eiin;
   card.title = inst.status || '';
   card.innerHTML = `<h3>${esc(inst.name)}</h3>
-    <div class="meta">EIIN ${esc(inst.eiin)} · তালিকায় ${bn(n)} জন</div>
+    <div class="meta">EIIN ${esc(inst.eiin)} <button type="button" class="copy-btn" data-eiin="${esc(inst.eiin)}" title="EIIN কপি করুন">কপি</button> · তালিকায় ${bn(n)} জন</div>
     <div class="status"><span class="dot ${cls}"></span>${label}</div>`;
-  card.addEventListener('click', () => {
+  card.addEventListener('click', (e) => {
+    const btn = e.target.closest('.copy-btn');
+    if (btn) { copyEiin(btn); return; }
     document.getElementById('fInst').value = inst.eiin;
     render();
     document.getElementById('staff').scrollIntoView({behavior:'smooth'});
