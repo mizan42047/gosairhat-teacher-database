@@ -174,8 +174,10 @@ footer p{max-width:900px;margin:0 auto}
         <option value="excel">Excel হিসেবে ডাউনলোড</option>
       </select>
       <div class="view-toggle">
-        <button type="button" class="tbtn on" id="btnCard">কার্ড</button>
-        <button type="button" class="tbtn" id="btnTable">তালিকা</button>
+        <select id="viewSel" aria-label="দেখার ধরন">
+          <option value="card" selected>কার্ড</option>
+          <option value="table">তালিকা</option>
+        </select>
         <button type="button" class="tbtn reset" id="btnReset" hidden>রিসেট</button>
       </div>
     </div>
@@ -405,16 +407,8 @@ document.getElementById('chips').addEventListener('click', e => {
   document.querySelectorAll('#chips .chip').forEach(c => c.classList.toggle('on', c === b));
   render();
 });
-document.getElementById('btnCard').addEventListener('click', () => {
-  view = 'card';
-  document.getElementById('btnCard').classList.add('on');
-  document.getElementById('btnTable').classList.remove('on');
-  render();
-});
-document.getElementById('btnTable').addEventListener('click', () => {
-  view = 'table';
-  document.getElementById('btnTable').classList.add('on');
-  document.getElementById('btnCard').classList.remove('on');
+document.getElementById('viewSel').addEventListener('change', (e) => {
+  view = e.target.value;
   render();
 });
 document.getElementById('btnReset').addEventListener('click', () => {
