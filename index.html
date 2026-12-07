@@ -58,14 +58,33 @@ h2{font-size:21px;font-weight:700;color:var(--green-dark);margin:0 0 4px}
 .dot.ok{background:var(--green)} .dot.part{background:var(--amber)}
 .dot.warn{background:var(--red)} .dot.none{background:var(--grey)}
 
-/* ---- sticky toolbar ---- */
-.toolbar{position:sticky;top:57px;z-index:30;background:var(--cream);padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.toolbar .search{flex:1 1 220px;min-width:200px}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}
+/* ---- sticky toolbar: সব ফিল্টার এক লাইনে ---- */
+.toolbar{position:sticky;top:57px;z-index:30;background:var(--cream);padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:nowrap;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.toolbar::-webkit-scrollbar{height:5px}
+.toolbar::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.toolbar .search{flex:1 1 180px;min-width:170px}
+.chips{display:flex;gap:6px;flex-wrap:nowrap;flex:0 0 auto}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
 .chip:hover{border-color:var(--green)}
 .chip.on{background:var(--green);border-color:var(--green);color:#fff}
 .toolbar select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink);max-width:230px}
+/* custom dropdown (select box নয়) */
+.dd{position:relative;flex:0 0 auto}
+.dd-btn{display:flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;font-family:inherit;font-size:14px;color:var(--ink);cursor:pointer;max-width:200px;white-space:nowrap}
+.dd-btn:hover{border-color:var(--green)}
+.dd.open .dd-btn{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.dd-btn .dd-label{overflow:hidden;text-overflow:ellipsis}
+.dd-btn .chev{font-size:11px;color:var(--muted);flex:0 0 auto}
+.dd-btn.accent{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.dd-btn.accent .chev{color:#fff}
+.dd-menu{position:fixed;z-index:80;min-width:200px;max-width:300px;max-height:320px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(34,49,43,.18);padding:5px;display:none}
+.dd.open .dd-menu{display:block}
+.dd-menu .dd-search{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:14px;margin-bottom:5px;background:var(--cream);color:var(--ink)}
+.dd-menu .dd-search:focus{outline:2px solid var(--green);background:#fff}
+.dd-menu button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;border-radius:7px;background:none;font-family:inherit;font-size:14px;color:var(--ink);cursor:pointer;white-space:normal;line-height:1.45}
+.dd-menu button:hover{background:var(--green-soft)}
+.dd-menu button.sel{background:var(--green-soft);color:var(--green-dark);font-weight:600}
+.dd-menu button small{color:var(--muted);font-weight:400}
 .view-toggle{margin-left:auto;display:flex;gap:6px}
 .tbtn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:8px 13px;font-size:14px;cursor:pointer}
 .tbtn.on{background:var(--green);border-color:var(--green);color:#fff}
@@ -107,18 +126,17 @@ footer p{max-width:900px;margin:0 auto}
   .staff-grid{grid-template-columns:1fr}
   .top-in{gap:10px}
   .top-search{max-width:none}
-  .toolbar{top:118px}
-  .toolbar select{max-width:none;flex:1 1 45%}
+  .toolbar{top:118px;padding:10px 0}
+  .toolbar .search{min-width:140px}
+  .dd-btn{max-width:160px;padding:8px 10px}
   .view-toggle{margin-left:0}
+  .hero{padding:20px 14px}
 }
 
 .copy-btn{margin-left:4px;padding:2px 8px;font-size:12px;border:1px solid #0b6b4f;background:#fff;color:#0b6b4f;border-radius:20px;cursor:pointer;font-family:inherit}
 .copy-btn:hover{background:#0b6b4f;color:#fff}
 .copy-btn.copied{background:#0b6b4f;color:#fff;border-color:#0b6b4f}
 .inst-card{cursor:pointer}
-.export-select{padding:8px 10px;border:1px solid var(--green);border-radius:9px;font-family:inherit;font-size:14px;font-weight:600;background:var(--green);color:#fff;cursor:pointer;max-width:none}
-.export-select:focus{outline:2px solid var(--green-dark)}
-.export-select option{background:#fff;color:var(--ink);font-weight:400}
 @media print{
   body{background:#fff}
   .top,.hero,.stats,#institutions,.toolbar,footer,.count{display:none !important}
@@ -167,20 +185,23 @@ footer p{max-width:900px;margin:0 auto}
         <button type="button" class="chip" data-chip="teacher">শিক্ষক</button>
         <button type="button" class="chip" data-chip="staff">কর্মচারী</button>
       </div>
-      <select id="fInst" aria-label="প্রতিষ্ঠান"><option value="">সব প্রতিষ্ঠান</option></select>
-      <select id="fDesig" aria-label="পদবি"><option value="">সব পদবি</option></select>
-      <select id="exportSel" aria-label="এক্সপোর্ট" class="export-select">
-        <option value="" selected>এক্সপোর্ট</option>
-        <option value="pdf">PDF হিসেবে ডাউনলোড</option>
-        <option value="excel">Excel হিসেবে ডাউনলোড</option>
-      </select>
-      <div class="view-toggle">
-        <select id="viewSel" aria-label="দেখার ধরন">
-          <option value="card" selected>কার্ড</option>
-          <option value="table">তালিকা</option>
-        </select>
-        <button type="button" class="tbtn reset" id="btnReset" hidden>রিসেট</button>
+      <div class="dd" id="ddInst">
+        <button type="button" class="dd-btn" id="ddInstBtn" aria-haspopup="true"><span class="dd-label" id="ddInstLabel">সব প্রতিষ্ঠান</span><span class="chev">▾</span></button>
+        <div class="dd-menu" id="ddInstMenu"></div>
       </div>
+      <div class="dd" id="ddDesig">
+        <button type="button" class="dd-btn" id="ddDesigBtn" aria-haspopup="true"><span class="dd-label" id="ddDesigLabel">সব পদবি</span><span class="chev">▾</span></button>
+        <div class="dd-menu" id="ddDesigMenu"></div>
+      </div>
+      <div class="dd" id="ddExport">
+        <button type="button" class="dd-btn accent" id="ddExportBtn" aria-haspopup="true"><span class="dd-label">এক্সপোর্ট</span><span class="chev">▾</span></button>
+        <div class="dd-menu" id="ddExportMenu"></div>
+      </div>
+      <div class="dd" id="ddView">
+        <button type="button" class="dd-btn" id="ddViewBtn" aria-haspopup="true"><span class="dd-label" id="ddViewLabel">কার্ড</span><span class="chev">▾</span></button>
+        <div class="dd-menu" id="ddViewMenu"></div>
+      </div>
+      <button type="button" class="tbtn reset" id="btnReset" hidden>রিসেট</button>
     </div>
 
     <p class="count" id="resultCount"></p>
@@ -270,38 +291,125 @@ DATA.institutions.forEach(inst => {
   card.addEventListener('click', (e) => {
     const btn = e.target.closest('.copy-btn');
     if (btn) { copyEiin(btn); return; }
-    document.getElementById('fInst').value = inst.eiin;
+    setInstFilter(inst.eiin);
     render();
     document.getElementById('staff').scrollIntoView({behavior:'smooth'});
   });
   instGrid.appendChild(card);
 });
 
-// ---- filter dropdowns ----
-const fInst = document.getElementById('fInst');
-DATA.institutions.forEach(i => {
-  const o = document.createElement('option');
-  o.value = i.eiin; o.textContent = `${i.name} (${i.eiin})`;
-  fInst.appendChild(o);
-});
-const fDesig = document.getElementById('fDesig');
-[...new Set(DATA.staff.map(s => s.designation).filter(Boolean))]
-  .sort((a,b) => a.localeCompare(b,'bn')).forEach(v => {
-    const o = document.createElement('option'); o.value = v; o.textContent = v; fDesig.appendChild(o);
+// ---- custom dropdowns (select box নয়) ----
+function closeAllDropdowns(except){
+  document.querySelectorAll('.dd.open').forEach(d => { if (d !== except) d.classList.remove('open'); });
+}
+document.addEventListener('click', () => closeAllDropdowns());
+window.addEventListener('scroll', () => closeAllDropdowns(), true);
+window.addEventListener('resize', () => closeAllDropdowns());
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllDropdowns(); });
+
+function setupDropdown(wrapId, btnId, menuId, items, onPick, withSearch){
+  const wrap = document.getElementById(wrapId);
+  const btn = document.getElementById(btnId);
+  const menu = document.getElementById(menuId);
+  let current = '';
+  function drawList(filterText){
+    const q = (filterText || '').trim().toLowerCase();
+    const shown = items.filter(it => !q || (it.label + ' ' + (it.sub || '')).toLowerCase().includes(q));
+    menu.querySelectorAll('button[data-v]').forEach(b => b.remove());
+    shown.forEach(it => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.v = it.value;
+      b.className = it.value === current ? 'sel' : '';
+      b.innerHTML = esc(it.label) + (it.sub ? ` <small>${esc(it.sub)}</small>` : '');
+      menu.appendChild(b);
+    });
+    if (!shown.length){
+      const b = document.createElement('button');
+      b.type = 'button'; b.disabled = true; b.textContent = 'কিছু পাওয়া যায়নি';
+      menu.appendChild(b);
+    }
+  }
+  if (withSearch){
+    const inp = document.createElement('input');
+    inp.type = 'search'; inp.className = 'dd-search'; inp.placeholder = 'খুঁজুন…';
+    inp.addEventListener('input', () => drawList(inp.value));
+    inp.addEventListener('click', (e) => e.stopPropagation());
+    menu.appendChild(inp);
+  }
+  drawList('');
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const wasOpen = wrap.classList.contains('open');
+    closeAllDropdowns();
+    if (wasOpen) return;
+    const r = btn.getBoundingClientRect();
+    const w = Math.max(r.width, 200);
+    menu.style.width = Math.min(w, 300) + 'px';
+    menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - Math.min(w, 300) - 8)) + 'px';
+    menu.style.top = (r.bottom + 6) + 'px';
+    wrap.classList.add('open');
+    const inp = menu.querySelector('.dd-search');
+    if (inp){ inp.value = ''; drawList(''); }
   });
+  menu.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-v]');
+    if (!b || b.disabled) return;
+    current = b.dataset.v;
+    menu.querySelectorAll('button[data-v]').forEach(x => x.classList.toggle('sel', x === b));
+    closeAllDropdowns();
+    onPick(b.dataset.v);
+  });
+  return {
+    set(v){ current = v; drawList(''); },
+    get(){ return current; }
+  };
+}
 
 // ---- state & filtering ----
 let chip = 'all';
 let view = 'card';
+let instFilter = '';
+let desigFilter = '';
 const qTop = document.getElementById('qTop');
 const q = document.getElementById('q');
 
+function instLabel(v){
+  if (!v) return 'সব প্রতিষ্ঠান';
+  const i = DATA.institutions.find(x => x.eiin === v);
+  return i ? i.name : 'সব প্রতিষ্ঠান';
+}
+function setInstFilter(v){
+  instFilter = v;
+  document.getElementById('ddInstLabel').textContent = instLabel(v);
+  if (window.__ddInst) window.__ddInst.set(v);
+}
+function setDesigFilter(v){
+  desigFilter = v;
+  document.getElementById('ddDesigLabel').textContent = v || 'সব পদবি';
+  if (window.__ddDesig) window.__ddDesig.set(v);
+}
+
+window.__ddInst = setupDropdown('ddInst', 'ddInstBtn', 'ddInstMenu',
+  [{value:'', label:'সব প্রতিষ্ঠান'}].concat(DATA.institutions.map(i => ({value:i.eiin, label:i.name, sub:'EIIN ' + i.eiin}))),
+  (v) => { setInstFilter(v); render(); }, true);
+window.__ddDesig = setupDropdown('ddDesig', 'ddDesigBtn', 'ddDesigMenu',
+  [{value:'', label:'সব পদবি'}].concat([...new Set(DATA.staff.map(s => s.designation).filter(Boolean))]
+    .sort((a,b) => a.localeCompare(b,'bn')).map(v => ({value:v, label:v}))),
+  (v) => { setDesigFilter(v); render(); }, false);
+setupDropdown('ddExport', 'ddExportBtn', 'ddExportMenu',
+  [{value:'pdf', label:'PDF হিসেবে ডাউনলোড'}, {value:'excel', label:'Excel হিসেবে ডাউনলোড'}],
+  (v) => { if (v === 'pdf') exportPdf(); else if (v === 'excel') exportExcel(); }, false);
+setupDropdown('ddView', 'ddViewBtn', 'ddViewMenu',
+  [{value:'card', label:'কার্ড'}, {value:'table', label:'তালিকা'}],
+  (v) => { view = v; document.getElementById('ddViewLabel').textContent = v === 'table' ? 'তালিকা' : 'কার্ড'; render(); }, false);
+
 function filtersActive(){
-  return q.value.trim() !== '' || fInst.value !== '' || fDesig.value !== '' || chip !== 'all';
+  return q.value.trim() !== '' || instFilter !== '' || desigFilter !== '' || chip !== 'all';
 }
 function filtered(){
   const query = q.value.trim().toLowerCase();
-  const eiin = fInst.value, desig = fDesig.value;
+  const eiin = instFilter, desig = desigFilter;
   return DATA.staff.filter(s => {
     if (eiin && s.eiin !== eiin) return false;
     if (desig && s.designation !== desig) return false;
@@ -331,7 +439,7 @@ function render(){
   document.getElementById('emptyMsg').hidden = list.length > 0;
   document.getElementById('btnReset').hidden = !filtersActive();
   document.querySelectorAll('.inst-card').forEach(c =>
-    c.classList.toggle('active', !!fInst.value && c.dataset.eiin === fInst.value));
+    c.classList.toggle('active', !!instFilter && c.dataset.eiin === instFilter));
   const grid = document.getElementById('staffGrid');
   const wrap = document.getElementById('tableWrap');
   if (view === 'card'){
@@ -367,8 +475,6 @@ function render(){
 function syncSearch(from, to){ if (to.value !== from.value){ to.value = from.value; } }
 qTop.addEventListener('input', () => { syncSearch(qTop, q); render(); });
 q.addEventListener('input', () => { syncSearch(q, qTop); render(); });
-fInst.addEventListener('change', render);
-fDesig.addEventListener('change', render);
 
 // ---- export: PDF & Excel (filtered list only) ----
 function exportExcel(){
@@ -396,11 +502,6 @@ function exportPdf(){
     <table><thead><tr><th>ক্রমিক</th><th>নাম</th><th>পদবি</th><th>বিষয়</th><th>প্রতিষ্ঠান</th><th>মোবাইল</th><th>ইমেইল</th><th>PDS ID</th></tr></thead><tbody>${rows}</tbody></table>`;
   window.print();
 }
-document.getElementById('exportSel').addEventListener('change', (e) => {
-  if (e.target.value === 'pdf') exportPdf();
-  else if (e.target.value === 'excel') exportExcel();
-  e.target.value = '';
-});
 document.getElementById('chips').addEventListener('click', e => {
   const b = e.target.closest('[data-chip]');
   if (!b) return;
@@ -408,12 +509,9 @@ document.getElementById('chips').addEventListener('click', e => {
   document.querySelectorAll('#chips .chip').forEach(c => c.classList.toggle('on', c === b));
   render();
 });
-document.getElementById('viewSel').addEventListener('change', (e) => {
-  view = e.target.value;
-  render();
-});
 document.getElementById('btnReset').addEventListener('click', () => {
-  q.value = ''; qTop.value = ''; fInst.value = ''; fDesig.value = '';
+  q.value = ''; qTop.value = '';
+  setInstFilter(''); setDesigFilter('');
   chip = 'all';
   document.querySelectorAll('#chips .chip').forEach(c => c.classList.toggle('on', c.dataset.chip === 'all'));
   render();
